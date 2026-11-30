@@ -16,6 +16,9 @@ const inclinaison = [-1.5, 1.2, -0.8][index] ?? 0;
   class="boite group/carte sticky cursor-pointer top-(--haut) w-full shrink-0 overflow-hidden bg-white md:top-auto md:left-(--gauche) md:h-[min(74vh,720px)] md:w-[min(780px,56vw)]"
   style={`--gauche: calc(3rem + ${index} * 2.25rem); --haut: calc(1rem + ${index} * 1.5rem); rotate: ${inclinaison}deg; z-index: ${index + 1};`}
 >
+  <!-- Lien plein-carte séparé : ne bouge pas, donc pas de boucle de hover avec le bouton -->
+  <a href={`/projets/${etude.slug}/`} class="absolute inset-0 z-10" tabindex="-1" aria-hidden="true"></a>
+
   <div class={`flex h-11 items-center justify-between gap-3 border-b-3 border-encre px-4 ${etude.couleur}`}>
     <strong class="font-black uppercase">Projet {numero}</strong>
     <span class="font-mono text-xs uppercase">{etude.categorie} · {etude.annee}</span>
@@ -45,7 +48,7 @@ const inclinaison = [-1.5, 1.2, -0.8][index] ?? 0;
       <ul class="flex flex-wrap gap-2">
         {etude.tags.map((tag) => <li class="etiquette bg-white">{tag}</li>)}
       </ul>
-      <a href={`/projets/${etude.slug}/`} class={`bouton self-start after:absolute after:inset-0 after:z-10 after:content-[''] group-hover/carte:[translate:3px_3px] group-hover/carte:[box-shadow:var(--shadow-dur-sm)] group-active/carte:[translate:6px_6px] group-active/carte:[box-shadow:none] ${etude.couleur}`}>En savoir plus →</a>
+      <a href={`/projets/${etude.slug}/`} class={`bouton relative z-20 self-start ${etude.couleur}`}>En savoir plus →</a>
     </div>
   </div>
 </article>
