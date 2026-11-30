@@ -4,26 +4,27 @@ import { etudes, travaux } from "../data/projets";
 // Outils : logo dans /public/logos, angle du trou sur la plaque
 const outils = [
   { nom: "Blender", logo: "/logos/blender.svg", trou: 60 },
-  { nom: "Illustrator", logo: "/logos/illustrator.svg", trou: 20 },
-  { nom: "Photoshop", logo: "/logos/photoshop.svg", trou: 340, aVenir: true },
-  { nom: "After Effects", logo: "/logos/after-effects.svg", trou: 300, aVenir: true },
+  { nom: "Illustrator", logo: "/logos/illustrator.svg", trou: 20, fond: "#330000" },
+  { nom: "Photoshop", logo: "/logos/photoshop.svg", trou: 340, fond: "#001E36", aVenir: true },
+  { nom: "After Effects", logo: "/logos/after-effects.svg", trou: 300, fond: "#00005B", aVenir: true },
   { nom: "Figma", logo: "/logos/figma.svg", trou: 260 },
   { nom: "VS Code", logo: "/logos/vscode.svg", trou: 220, slugs: ["vassil", "3cs-browser", "demicolon", "hackintosh"] },
-  { nom: "Affinity", logo: "/logos/affinity.svg", trou: 180, titres: ["Eishi", "ESTRN"] },
+  { nom: "Affinity", logo: "/logos/affinity.svg", trou: 180, fond: "#a7f175", titres: ["Eishi", "ESTRN"] },
 ];
 
-// Technologies : 10 trous, 26° d'écart
+// Technologies : 10 trous, 34° d'écart, symétriques autour de la butée (120°)
+// rond : version recentrée du logo pour le trou (lettres au milieu, fond plein)
 const technos = [
-  { nom: "Swift", logo: "/logos/tech/swift.svg", trou: 60, slugs: ["demicolon", "3cs-browser"] },
-  { nom: "HTML", logo: "/logos/tech/html5.svg", trou: 34, slugs: ["3cs-browser", "vassil", "urbex"], titres: ["Eishi"] },
-  { nom: "CSS", logo: "/logos/tech/css.svg", trou: 8, slugs: ["3cs-browser", "vassil", "urbex"], titres: ["Eishi"] },
-  { nom: "JavaScript", logo: "/logos/tech/javascript.svg", trou: 342, slugs: ["3cs-browser"] },
-  { nom: "TypeScript", logo: "/logos/tech/typescript.svg", trou: 316, note: "Ce portfolio, justement" },
-  { nom: "Astro", logo: "/logos/tech/astro.svg", trou: 290, note: "Ce portfolio, justement" },
-  { nom: "C", logo: "/logos/tech/c.svg", trou: 264, slugs: ["hackintosh", "3cs-browser"] },
-  { nom: "Rust", logo: "/logos/tech/rust.svg", trou: 238, slugs: ["hackintosh"] },
-  { nom: "ASM", logo: "/logos/tech/asm.svg", trou: 212, slugs: ["hackintosh"] },
-  { nom: "Python", logo: "/logos/tech/python.svg", trou: 186, slugs: ["hackintosh"] },
+  { nom: "Swift", logo: "/logos/tech/swift.svg", rond: "/logos/tech/rond/swift.svg", trou: 93, fond: "#F05138", slugs: ["demicolon", "3cs-browser"] },
+  { nom: "HTML", logo: "/logos/tech/html5.svg", trou: 59, slugs: ["3cs-browser", "vassil", "urbex"], titres: ["Eishi"] },
+  { nom: "CSS", logo: "/logos/tech/css.svg", rond: "/logos/tech/rond/css.svg", trou: 25, fond: "#663399", slugs: ["3cs-browser", "vassil", "urbex"], titres: ["Eishi"] },
+  { nom: "JavaScript", logo: "/logos/tech/javascript.svg", rond: "/logos/tech/rond/javascript.svg", trou: 351, fond: "#F7DF1E", slugs: ["3cs-browser"] },
+  { nom: "TypeScript", logo: "/logos/tech/typescript.svg", rond: "/logos/tech/rond/typescript.svg", trou: 317, fond: "#3178C6", note: "Ce portfolio, justement" },
+  { nom: "Astro", logo: "/logos/tech/astro.svg", trou: 283, note: "Ce portfolio, justement" },
+  { nom: "C", logo: "/logos/tech/c.svg", trou: 249, slugs: ["hackintosh", "3cs-browser"] },
+  { nom: "Rust", logo: "/logos/tech/rust.svg", trou: 215, slugs: ["hackintosh"] },
+  { nom: "ASM", logo: "/logos/tech/asm.svg", trou: 181, slugs: ["hackintosh"] },
+  { nom: "Python", logo: "/logos/tech/python.svg", trou: 147, slugs: ["hackintosh"] },
 ];
 
 // Projets par outil : cherche le nom dans tags, catégorie et techniques
@@ -33,7 +34,8 @@ const tous = [
     .filter((t) => t.slug || t.lien)
     .map((t) => ({ titre: t.titre, href: t.lien ?? `/projets/${t.slug}/`, externe: !!t.lien, img: t.image, texte: [...(t.tags ?? []), t.categorie, t.techniques ?? ""].join(" ") })),
 ];
-type Outil = { nom: string; logo: string; trou: number; slugs?: string[]; titres?: string[]; note?: string; aVenir?: boolean };
+// fond : le logo carré remplit le trou (couleur de fond du logo)
+type Outil = { nom: string; logo: string; rond?: string; trou: number; fond?: string; slugs?: string[]; titres?: string[]; note?: string; aVenir?: boolean };
 const fichesDe = (liste: Outil[]) =>
   liste.map((o) => ({
     ...o,
@@ -49,13 +51,24 @@ const fichesDe = (liste: Outil[]) =>
 // Deux jeux : taille des trous selon le nombre
 const jeux = {
   logiciels: { fiches: fichesDe(outils), trou: 35, logo: 44 },
-  technologies: { fiches: fichesDe(technos), trou: 25, logo: 28 },
+  technologies: { fiches: fichesDe(technos), trou: 27, logo: 32 },
 };
 
-// Centre d'un trou dans le viewBox (centre 215, rayon 125)
+// Trous centrés entre le moyeu (bord 62+3) et la plaque (bord 172-2)
+const R_TROUS = (62 + 3 + 172 - 2) / 2;
 const centre = (deg: number) => {
   const a = (deg * Math.PI) / 180;
-  return { x: 215 + 125 * Math.sin(a), y: 215 - 125 * Math.cos(a) };
+  return { x: 215 + R_TROUS * Math.sin(a), y: 215 - R_TROUS * Math.cos(a) };
+};
+
+// Noms centrés dans l'anneau (bord 172+2 → 210-3) : ligne de base abaissée de la demi-hauteur des capitales (Archivo 900 : 0,686 em)
+const MILIEU_ANNEAU = (172 + 2 + 210 - 3) / 2;
+const texteAnneau = (n: number) => {
+  const taille = n > 6 ? 13 : 16;
+  const espace = n > 6 ? 1 : 2;
+  const r = MILIEU_ANNEAU - (0.686 * taille) / 2;
+  // L'espacement s'ajoute aussi après la dernière lettre : on recentre d'un demi-espace
+  return { taille, espace, r, depart: (Math.PI * r) / 2 + espace / 2 };
 };
 ---
 
@@ -65,7 +78,17 @@ const centre = (deg: number) => {
   <svg id="cadran-svg" viewBox="0 0 450 450" class="aspect-square w-full max-w-[26rem] touch-none select-none md:min-h-0 md:flex-1 md:max-w-none" role="group" aria-label="Cadran rotatif des outils">
     <g transform="translate(10 10)">
     <defs>
-      <path id="arc-outils" d="M24,215 A191,191 0 0 1 406,215"></path>
+      {
+        Object.entries(jeux).map(([nom, { trou }]) => (
+          <clipPath id={`rond-${nom}`}><circle r={trou}></circle></clipPath>
+        ))
+      }
+      {
+        Object.entries(jeux).map(([nom, { fiches }]) => {
+          const { r } = texteAnneau(fiches.length);
+          return <path id={`arc-${nom}`} d={`M${215 - r},215 A${r},${r} 0 0 1 ${215 + r},215`}></path>;
+        })
+      }
     </defs>
 
     <circle cx="215" cy="215" r="210" stroke="#111" stroke-width="6" class="fill-c6"></circle>
@@ -75,11 +98,14 @@ const centre = (deg: number) => {
       {
         Object.entries(jeux).map(([nom, { fiches }], j) => (
           <g data-jeu={nom} display={j ? "none" : undefined}>
-            {fiches.map((f, i) => (
-              <text transform={`rotate(${i * (360 / fiches.length)} 215 215)`} font-family="Archivo, sans-serif" font-weight="900" font-size={fiches.length > 6 ? 13 : 16} letter-spacing={fiches.length > 6 ? 1 : 2} fill="#111">
-                <textPath href="#arc-outils" startOffset="50%" text-anchor="middle">{f.nom.toUpperCase()}</textPath>
-              </text>
-            ))}
+            {fiches.map((f, i) => {
+              const t = texteAnneau(fiches.length);
+              return (
+                <text transform={`rotate(${i * (360 / fiches.length)} 215 215)`} font-family="Archivo, sans-serif" font-weight="900" font-size={t.taille} letter-spacing={t.espace} fill="#111">
+                  <textPath href={`#arc-${nom}`} startOffset={t.depart} text-anchor="middle">{f.nom.toUpperCase()}</textPath>
+                </text>
+              );
+            })}
           </g>
         ))
       }
@@ -93,8 +119,14 @@ const centre = (deg: number) => {
             {fiches.map((f, i) => (
               <g data-outil={i} role="button" tabindex={j ? "-1" : "0"} aria-label={f.nom} transform={`translate(${centre(f.trou).x} ${centre(f.trou).y})`}>
                 <circle data-halo={i} r={trou + 4} fill="none" stroke="#ffdb33" stroke-width="4" opacity="0"></circle>
-                <circle r={trou} fill="#fff" stroke="#111" stroke-width="5"></circle>
-                <image href={f.logo} x={-logo / 2} y={-logo / 2} width={logo} height={logo} preserveAspectRatio="xMidYMid meet" pointer-events="none"></image>
+                <circle r={trou} fill={f.fond ?? "#fff"}></circle>
+                {f.fond ? (
+                  // Carré du logo un poil plus grand que le trou, coins rognés par le cercle
+                  <image href={f.rond ?? f.logo} x={-trou * 1.04} y={-trou * 1.04} width={trou * 2.08} height={trou * 2.08} preserveAspectRatio="xMidYMid slice" clip-path={`url(#rond-${nom})`} pointer-events="none"></image>
+                ) : (
+                  <image href={f.logo} x={-logo / 2} y={-logo / 2} width={logo} height={logo} preserveAspectRatio="xMidYMid meet" pointer-events="none"></image>
+                )}
+                <circle r={trou} fill="none" stroke="#111" stroke-width="5" pointer-events="none"></circle>
               </g>
             ))}
           </g>
