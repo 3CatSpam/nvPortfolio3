@@ -84,7 +84,7 @@ const morceaux = (texte: string) => texte.split(/(\[[^\]]+\])/).filter(Boolean);
           etude.modele ? (
             <model-viewer src={etude.modele} alt={`${etude.titre}, modèle 3D animé`} camera-controls autoplay auto-rotate shadow-intensity="1" interaction-prompt="none" class="size-full"></model-viewer>
           ) : (
-            <img src={etude.image} alt={etude.titre} data-zoom class="size-full cursor-zoom-in object-cover" />
+            <img src={etude.image} alt={etude.titre} data-zoom class={`size-full cursor-zoom-in ${etude.entiere ? "bg-encre object-contain" : "object-cover"}`} />
           )
         }
         {etude.modele && <span class="etiquette absolute bottom-4 left-4 bg-white">Glisser pour tourner</span>}
