@@ -34,7 +34,7 @@ const centre = (deg: number) => {
 };
 ---
 
-<div id="cadran" class="grid h-full min-h-0 w-full items-center gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+<div id="cadran" class="grid h-full min-h-0 w-full grid-cols-[minmax(0,1fr)] items-center gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
   <div class="grid min-h-0 min-w-0 place-items-center md:h-full">
   <!-- Cadran rotatif : trous et plaque tournent, noms, moyeu et butée restent fixes -->
   <svg id="cadran-svg" viewBox="0 0 450 450" class="aspect-square w-full max-w-[26rem] touch-none select-none md:size-full md:max-w-none" role="group" aria-label="Cadran rotatif des outils">
@@ -82,10 +82,10 @@ const centre = (deg: number) => {
   </div>
 
   <!-- Fiche de l'outil : titre, carrousel des aperçus, projets -->
-  <div class="boite flex min-h-0 w-full max-w-sm flex-col gap-3.5 justify-self-center bg-white p-4 md:max-h-full md:max-w-none md:overflow-hidden" aria-live="polite">
+  <div class="boite flex min-h-0 w-full min-w-0 max-w-sm flex-col gap-3.5 justify-self-center bg-white p-4 md:max-h-full md:max-w-none md:overflow-hidden" aria-live="polite">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
       <img id="fiche-logo" alt="" class="size-14 shrink-0 rounded-full border-3 border-encre bg-white object-contain p-1.5 shadow-dur-sm" />
-      <span id="fiche-nom" class="min-w-0 font-titre text-3xl leading-none uppercase"></span>
+      <span id="fiche-nom" class="max-w-full min-w-0 font-titre text-3xl leading-none uppercase"></span>
     </div>
     <a id="carrousel" href="/" class="relative block aspect-square shrink-0 overflow-hidden rounded-lg border-3 border-encre bg-fond">
       <span id="carrousel-images"></span>
@@ -140,12 +140,32 @@ const centre = (deg: number) => {
     minuteurs = [];
   }
 
+  // Réduit le nom qui déborde
+  function ajusterNom() {
+    const nom = racine.querySelector("#fiche-nom");
+    nom.style.fontSize = "";
+    let taille = parseFloat(getComputedStyle(nom).fontSize);
+    for (let i = 0; i < 8 && nom.scrollWidth > nom.clientWidth + 1; i++) {
+      taille *= nom.clientWidth / nom.scrollWidth;
+      nom.style.fontSize = `${taille}px`;
+    }
+  }
+  // Réajuste quand la police change
+  document.fonts?.ready.then(() => setTimeout(ajusterNom, 50));
+  let policeNom = "";
+  new MutationObserver(() => {
+    const police = racine.querySelector("#fiche-nom").style.fontFamily;
+    if (police !== policeNom) { policeNom = police; ajusterNom(); }
+  }).observe(racine.querySelector("#fiche-nom"), { attributes: true, attributeFilter: ["style"] });
+  addEventListener("resize", ajusterNom);
+
   function afficher(i) {
     const f = fiches[i];
     const logo = racine.querySelector("#fiche-logo");
     logo.src = f.logo;
     logo.alt = `Logo ${f.nom}`;
     racine.querySelector("#fiche-nom").textContent = f.nom;
+    ajusterNom();
     racine.querySelector("#fiche-compteur").textContent = `${i + 1} / ${N}`;
     const liste = racine.querySelector("#fiche-projets");
     liste.replaceChildren();

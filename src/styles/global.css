@@ -6,10 +6,10 @@
 @import "@fontsource/dm-mono/500.css";
 
 @font-face { font-family: "Audio Nugget"; src: url("/fonts/audio-nugget.woff") format("woff"); font-display: swap; }
-@font-face { font-family: "Library 3 AM"; src: url("/fonts/library-3-am.woff") format("woff"); font-display: swap; }
-@font-face { font-family: "Library 3 AM Soft"; src: url("/fonts/library-3-am-soft.woff") format("woff"); font-display: swap; }
-/* Lost Wages : « 0 » vide, on l'exclut (U+0030) */
-@font-face { font-family: "Lost Wages"; src: url("/fonts/lost-wages.woff") format("woff"); font-display: swap; unicode-range: U+0000-002F, U+0031-10FFFF; }
+@font-face { font-family: "Library 3 AM"; src: url("/fonts/library-3-am.woff") format("woff"); font-display: swap; unicode-range: U+0000-009F, U+00A1-10FFFF; }
+@font-face { font-family: "Library 3 AM Soft"; src: url("/fonts/library-3-am-soft.woff") format("woff"); font-display: swap; unicode-range: U+0000-009F, U+00A1-10FFFF; }
+/* ce sont des espaces insécables */
+@font-face { font-family: "Lost Wages"; src: url("/fonts/lost-wages.woff") format("woff"); font-display: swap; }
 @font-face { font-family: "Marlboro"; src: url("/fonts/marlboro.woff") format("woff"); font-display: swap; }
 @font-face { font-family: "Clip"; src: url("/fonts/clip.woff") format("woff"); font-display: swap; }
 @font-face { font-family: "Seaside Resort NF"; src: url("/fonts/seaside-resort.woff") format("woff"); font-display: swap; }
@@ -18,7 +18,6 @@
 @font-face { font-family: "Husky Stash"; src: url("/fonts/husky-stash.woff") format("woff"); font-display: swap; }
 @font-face { font-family: "Spicy Sale"; src: url("/fonts/spicy-sale.woff") format("woff"); font-display: swap; }
 
-/* Tokens Tailwind (bg-c1, font-titre, shadow-dur…) */
 @theme {
   --color-fond: #fffdf4;
   --color-encre: #111111;
